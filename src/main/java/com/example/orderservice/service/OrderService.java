@@ -40,6 +40,15 @@ public class OrderService {
                     ", Available: " + product.getAvailableStock());
         }
 
+        // Compute 20% cap, rounded down, min 1
+        int maxAllowedQuantity = Math.max((int) Math.floor(product.getAvailableStock() * 0.20), 1);
+        if (request.getQuantity() > maxAllowedQuantity) {
+            throw new IllegalArgumentException(
+                    "Order quantity " + request.getQuantity() +
+                    " exceeds maximum allowed quantity " + maxAllowedQuantity +
+                    " (20% of available stock " + product.getAvailableStock() + ") for product '" + product.getName() + "'");
+        }
+
         Order order = new Order();
         order.setId(idCounter.getAndIncrement());
         order.setCustomerName(request.getCustomerName());
