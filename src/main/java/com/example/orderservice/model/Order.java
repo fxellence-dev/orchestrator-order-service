@@ -1,5 +1,7 @@
 package com.example.orderservice.model;
 
+import java.time.LocalDateTime;
+
 public class Order {
 
     private Long id;
@@ -9,8 +11,11 @@ public class Order {
     private int quantity;
     private double totalPrice;
     private String status;
+    private LocalDateTime createdAt;
 
-    public Order() {}
+    public Order() {
+        this.createdAt = LocalDateTime.now();
+    }
 
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
@@ -32,4 +37,7 @@ public class Order {
 
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }
+
+    public LocalDateTime getCreatedAt() { return createdAt; }
+    public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
 }
