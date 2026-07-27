@@ -1,19 +1,17 @@
 package com.example.orderservice.model;
 
-public class OrderRequest {
+import java.util.List;
 
-    private String customerName;
-    private Long productId;
-    private int quantity;
+public class OrderRequest {
+    private List<Order.OrderItem> items;
 
     public OrderRequest() {}
 
-    public String getCustomerName() { return customerName; }
-    public void setCustomerName(String customerName) { this.customerName = customerName; }
+    public List<Order.OrderItem> getItems() {
+        return items;
+    }
 
-    public Long getProductId() { return productId; }
-    public void setProductId(Long productId) { this.productId = productId; }
-
-    public int getQuantity() { return quantity; }
-    public void setQuantity(int quantity) { this.quantity = quantity; }
+    public void setItems(List<Order.OrderItem> items) {
+        this.items = items;
+    }
 }

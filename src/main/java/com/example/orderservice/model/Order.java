@@ -1,35 +1,55 @@
 package com.example.orderservice.model;
 
-public class Order {
+import java.time.LocalDateTime;
+import java.util.List;
 
+public class Order {
     private Long id;
-    private String customerName;
-    private Long productId;
-    private String productName;
-    private int quantity;
-    private double totalPrice;
-    private String status;
+    private List<OrderItem> items;
+    private LocalDateTime createdAt;
 
     public Order() {}
+
+    public Order(List<OrderItem> items) {
+        this.items = items;
+        this.createdAt = LocalDateTime.now();
+    }
 
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
 
-    public String getCustomerName() { return customerName; }
-    public void setCustomerName(String customerName) { this.customerName = customerName; }
+    public List<OrderItem> getItems() { return items; }
+    public void setItems(List<OrderItem> items) { this.items = items; }
 
-    public Long getProductId() { return productId; }
-    public void setProductId(Long productId) { this.productId = productId; }
+    public LocalDateTime getCreatedAt() { return createdAt; }
+    public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
 
-    public String getProductName() { return productName; }
-    public void setProductName(String productName) { this.productName = productName; }
+    public double getTotalValue() {
+        return items.stream()
+                .mapToDouble(item -> item.getPrice() * item.getQuantity())
+                .sum();
+    }
 
-    public int getQuantity() { return quantity; }
-    public void setQuantity(int quantity) { this.quantity = quantity; }
+    public static class OrderItem {
+        private Long productId;
+        private int quantity;
+        private double price;
 
-    public double getTotalPrice() { return totalPrice; }
-    public void setTotalPrice(double totalPrice) { this.totalPrice = totalPrice; }
+        public OrderItem() {}
 
-    public String getStatus() { return status; }
-    public void setStatus(String status) { this.status = status; }
+        public OrderItem(Long productId, int quantity, double price) {
+            this.productId = productId;
+            this.quantity = quantity;
+            this.price = price;
+        }
+
+        public Long getProductId() { return productId; }
+        public void setProductId(Long productId) { this.productId = productId; }
+
+        public int getQuantity() { return quantity; }
+        public void setQuantity(int quantity) { this.quantity = quantity; }
+
+        public double getPrice() { return price; }
+        public void setPrice(double price) { this.price = price; }
+    }
 }

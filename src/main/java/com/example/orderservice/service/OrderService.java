@@ -1,63 +1,43 @@
 package com.example.orderservice.service;
 
-import com.example.orderservice.client.ProductClient;
-import com.example.orderservice.dto.ProductDto;
 import com.example.orderservice.model.Order;
-import com.example.orderservice.model.OrderRequest;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
+import java.time.LocalDateTime;
+import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.stream.Collectors;
 
 @Service
 public class OrderService {
 
-    private final Map<Long, Order> orderStore = new ConcurrentHashMap<>();
-    private final AtomicLong idCounter = new AtomicLong(1);
-    private final ProductClient productClient;
+    private final Map<Long, Order> orders = new ConcurrentHashMap<>();
+    private final AtomicLong idGenerator = new AtomicLong(1);
 
-    public OrderService(ProductClient productClient) {
-        this.productClient = productClient;
-    }
-
-    public Order placeOrder(OrderRequest request) {
-        if (request.getQuantity() <= 0) {
-            throw new IllegalArgumentException("Quantity must be greater than zero");
-        }
-
-        // --- call product-service ---
-        ProductDto product = productClient.getProductById(request.getProductId());
-        if (product == null) {
-            throw new IllegalArgumentException("Product not found with id: " + request.getProductId());
-        }
-        if (product.getAvailableStock() < request.getQuantity()) {
-            throw new IllegalArgumentException(
-                    "Insufficient stock for product '" + product.getName() +
-                    "'. Requested: " + request.getQuantity() +
-                    ", Available: " + product.getAvailableStock());
-        }
-
-        Order order = new Order();
-        order.setId(idCounter.getAndIncrement());
-        order.setCustomerName(request.getCustomerName());
-        order.setProductId(product.getId());
-        order.setProductName(product.getName());
-        order.setQuantity(request.getQuantity());
-        order.setTotalPrice(Math.round(product.getPrice() * request.getQuantity() * 100.0) / 100.0);
-        order.setStatus("CONFIRMED");
-
-        orderStore.put(order.getId(), order);
+    public Order createOrder(Order order) {
+        long id = idGenerator.getAndIncrement();
+        order.setId(id);
+        order.setCreatedAt(LocalDateTime.now());
+        orders.put(id, order);
         return order;
     }
 
-    public List<Order> getAllOrders() {
-        return new ArrayList<>(orderStore.values());
+    public Optional<Order> getOrderById(Long id) {
+        return Optional.ofNullable(orders.get(id));
     }
 
-    public Order getOrderById(Long id) {
-        return orderStore.get(id);
+    public List<Order> getAllOrders() {
+        return new ArrayList<>(orders.values());
+    }
+
+    public List<Order> getTopValuedOrdersLast24Hours(int limit) {
+        LocalDateTime twentyFourHoursAgo = LocalDateTime.now().minusHours(24);
+        
+        return orders.values().stream()
+                .filter(order -> order.getCreatedAt().isAfter(twentyFourHoursAgo))
+                .sorted((o1, o2) -> Double.compare(o2.getTotalValue(), o1.getTotalValue()))
+                .limit(limit)
+                .collect(Collectors.toList());
     }
 }
