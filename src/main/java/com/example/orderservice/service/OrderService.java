@@ -60,4 +60,16 @@ public class OrderService {
     public Order getOrderById(Long id) {
         return orderStore.get(id);
     }
+
+    public Order cancelOrder(Long id) {
+        Order order = orderStore.get(id);
+        if (order == null) {
+            return null;
+        }
+        if ("CANCELLED".equals(order.getStatus())) {
+            throw new IllegalArgumentException("Order is already cancelled");
+        }
+        order.setStatus("CANCELLED");
+        return order;
+    }
 }

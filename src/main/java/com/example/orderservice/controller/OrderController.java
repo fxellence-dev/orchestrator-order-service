@@ -50,4 +50,18 @@ public class OrderController {
         }
         return ResponseEntity.ok(order);
     }
+
+    // POST /orders/{id}/cancel  – cancel an order
+    @PostMapping("/{id}/cancel")
+    public ResponseEntity<?> cancelOrder(@PathVariable Long id) {
+        try {
+            Order order = orderService.cancelOrder(id);
+            if (order == null) {
+                return ResponseEntity.notFound().build();
+            }
+            return ResponseEntity.ok(order);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
+        }
+    }
 }
